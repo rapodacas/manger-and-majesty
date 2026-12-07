@@ -15,7 +15,7 @@ const TITLES = [
   'THE PIN — how far down?', 'Isaiah 9:6', 'Whose shoulders?', 'REFRAIN (born)',
   'Recognition — knew Him?', 'Immanuel', 'OPT — Given / lowest spot', 'Isaiah 6:1–3 — the Throne',
   'Isaiah 6:5 — "I am ruined"', 'R1 — why "Woe to me"?', 'John 12:41 — saw Jesus', 'R2 — how small? (pinned)', 'REFRAIN (echo)',
-  'The Throne came down', 'OPT — Isaiah 9:7 / the bar', 'Whose throne is YOURS?', 'Commitment — fill the blank',
+  'The Throne came down', 'OPT — Isaiah 9:7 / the bar', 'Is He on your throne too?', 'Commitment — fill the blank',
   'Romans 15:13', 'REFRAIN + close'
 ];
 
@@ -40,7 +40,7 @@ const NOTES = [
   `<p class="say" style="color:#ffd27a;font-size:1.3em"><b>Majesty in a manger.</b></p><p class="say">(say it again — they're starting to feel it now)</p>`,
   `<p class="say">Same prophet. Same book. Three chapters apart. Isaiah 6 — the Throne. Isaiah 9 — the child. One Lord.</p><p class="say">And the Throne didn't stay silent and far off — it sent word ahead for centuries: the prophets, then John the forerunner ("prepare the way"), a star to lead the wise men. "Righteousness and justice are the foundation of your throne; love and faithfulness go before you." (Ps 89:14)</p><p class="land">But He didn't stop at sending word. The Throne came down in person. The baby in the straw and the King on the throne are not two people.</p>`,
   `<p class="say">OPTIONAL — the Law hinge. The Ten Commandments left us demanding a righteousness none of us could pay. Listen to what this King does with it — "establishing and upholding it with justice and righteousness… forever."</p><p class="ask">Did He come to LOWER the bar the Law set — or to BE it?</p><p class="pause">[lower it · meet it · be it]</p><p class="land">He didn't lower the standard. He became it — in our place. The frail package is the Substitute.</p>`,
-  `<p class="say">We all know who sits on heaven's throne. Here's the question that actually costs something.</p><p class="ask">Who sits on YOURS?</p><p class="pause">[let it be honest — me · my fears · my plans · my phone · an old hurt]</p><p class="land">The King who came that low isn't after a corner of your life. He's after the throne of it.</p>`,
+  `<p class="say">We all know who sits on heaven's throne. Here's the question that actually costs something.</p><p class="ask">Is He sitting on yours too?</p><p class="pause">[let it be honest — or is it me · my fears · my plans · my phone · an old hurt? Is He the King here, or just a guest?]</p><p class="land">The King who came that low isn't after a corner of your life. He's after the throne of it.</p>`,
   `<p class="say">Knowing He's King isn't the same as recognizing Him — and recognizing Him isn't the same as bowing. Advent asks for a response.</p><p class="ask">If the Majesty really came all the way to your manger — what does He get back from you this week?</p><p class="land">"This week I will put my hope in Jesus by ______." Make it personal. Fill in the blank. Decide. (Let this one breathe — give them a quiet moment.)</p>`,
   `<p class="say">Close with Doug's verse — let it be the blessing over the room:</p><p class="say" style="color:#ffd27a">"May the God of hope fill you with all joy and peace as you trust in him, so that you may overflow with hope by the power of the Holy Spirit." (Romans 15:13)</p>`,
   `<p class="say" style="color:#ffd27a;font-size:1.3em"><b>Majesty in a manger.</b></p><p class="say">He is with us. Let's pray — and carry that home.</p>`
