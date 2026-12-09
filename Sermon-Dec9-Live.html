@@ -45,6 +45,7 @@
   .bigrow{display:flex;gap:10px;padding:10px 12px}
   .bigbtn{flex:1;font-size:23px;font-weight:800;padding:20px 0;border:none;border-radius:16px;color:#fff;font-family:inherit}
   #prev{background:#2a2a2a}#next{background:#1a4e8a}
+  #vplay{background:#1f7a46;color:#fff}#vstop{background:#7a2b2b;color:#fff}
   #notes{flex:1;overflow-y:auto;padding:6px 18px 10px;font-family:Georgia,serif;line-height:1.5;border-top:1px solid #1c1c1c}
   #notes p{margin:0 0 .7em;font-size:21px}
   #notes .ask{color:#9fd0ff;font-weight:bold}
@@ -263,7 +264,7 @@
   <div id="rhead"><a id="rhome" href="index.html" title="Back to Host / Client menu">⌂</a><div id="rdot"></div><div id="now">— / 29<small>connecting…</small></div></div>
   <div class="bigrow"><button class="bigbtn" id="prev">‹ Prev</button><button class="bigbtn" id="next">Next ›</button></div>
   <div id="notes"></div>
-  <div class="bigrow"><button class="bigbtn" id="vplay">▶ Play clip</button><button class="bigbtn" id="vstop">⏹ Stop clip</button></div>
+  <div class="bigrow" id="clipctl" style="display:none"><button class="bigbtn" id="vplay">▶ Play clip</button><button class="bigbtn" id="vstop">⏹ Stop clip</button></div>
   <div class="rfooter"><button id="blank">⬛ Blank screen</button></div>
   <details><summary>⤒ Jump to a slide ▾</summary><div class="list" id="jumplist"></div></details>
 </div>
@@ -294,6 +295,7 @@ function playYT(ev){
 
   var slides = [].slice.call(document.querySelectorAll('.slide'));
   var TOTAL = slides.length;
+  var VIDSLIDE = slides.map(function(el){ return !!el.querySelector('.ytwrap'); }).indexOf(true); // the clip slide
   var ROLE = (location.hash === '#remote') ? 'remote' : 'display';
   var cur = { index: 0, blank: false, rev: 0, vid: false };   // last known state
 
@@ -332,6 +334,7 @@ function playYT(ev){
     var i = Math.max(0, Math.min(TOTAL-1, s.index|0));
     document.getElementById('now').innerHTML = (i+1)+' / '+TOTAL+'<small>'+TITLES[i]+'</small>';
     if(i !== lastIdx){ lastIdx=i; var nt=document.getElementById('notes'); nt.innerHTML=NOTES[i]||''; nt.scrollTop=0; }
+    var cc=document.getElementById('clipctl'); if(cc) cc.style.display = (i===VIDSLIDE) ? 'flex' : 'none';
     var jumps=[].slice.call(document.querySelectorAll('.jump'));
     jumps.forEach(function(b,k){ b.classList.toggle('cur', k===i); });
     var blk=document.getElementById('blank');
