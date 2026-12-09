@@ -69,6 +69,8 @@
 .ytplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:3.2vh;padding:1.5vh 3vh;border-radius:999px;border:0;background:rgba(0,0,0,.72);color:#fff;cursor:pointer;z-index:5;font-weight:700;letter-spacing:.02em}
 .ytplay:hover{background:rgba(0,0,0,.92)}
 .ytframe{width:90vw;height:50.6vw;max-height:76vh;border:0;background:#000}
+#vidov{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;background:#000;display:none;z-index:80}
+#vidov iframe{width:100%;height:100%;border:0}
 </style></head><body>
 
 <div id="bar"></div>
@@ -253,6 +255,7 @@
 </div>
 <div id="count"></div>
 <div id="blankov"></div>
+<div id="vidov"></div>
 <div id="dot"></div>
 
 <!-- ---------- REMOTE panel ---------- -->
@@ -260,16 +263,15 @@
   <div id="rhead"><a id="rhome" href="index.html" title="Back to Host / Client menu">⌂</a><div id="rdot"></div><div id="now">— / 29<small>connecting…</small></div></div>
   <div class="bigrow"><button class="bigbtn" id="prev">‹ Prev</button><button class="bigbtn" id="next">Next ›</button></div>
   <div id="notes"></div>
+  <div class="bigrow"><button class="bigbtn" id="vplay">▶ Play clip</button><button class="bigbtn" id="vstop">⏹ Stop clip</button></div>
   <div class="rfooter"><button id="blank">⬛ Blank screen</button></div>
   <details><summary>⤒ Jump to a slide ▾</summary><div class="list" id="jumplist"></div></details>
 </div>
 
 <script>
-function playYT(ev, btn){
-  ev.stopPropagation();
-  var w = btn.closest('.ytwrap');
-  if(!w) return;
-  w.innerHTML = '<iframe class="ytframe" src="https://www.youtube.com/embed/2QOtGyfH4Nc?autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+function playYT(ev){
+  if(ev) ev.stopPropagation();
+  if(window.playClip) window.playClip();   // route through shared state so the phone & display stay in sync
 }
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -293,7 +295,27 @@ function playYT(ev, btn){
   var slides = [].slice.call(document.querySelectorAll('.slide'));
   var TOTAL = slides.length;
   var ROLE = (location.hash === '#remote') ? 'remote' : 'display';
-  var cur = { index: 0, blank: false, rev: 0 };   // last known state
+  var cur = { index: 0, blank: false, rev: 0, vid: false };   // last known state
+
+  // ---------- video overlay (phone-controlled, full-screen) ----------
+  function showVideo(on){
+    var vid = document.getElementById('vidov'); if(!vid) return;
+    if(on){
+      if(!vid.getAttribute('data-on')){
+        vid.setAttribute('data-on','1');
+        vid.innerHTML = '<iframe src="https://www.youtube.com/embed/2QOtGyfH4Nc?autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+        vid.style.display = 'block';
+        try{ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }catch(e){}
+      }
+    } else {
+      if(vid.getAttribute('data-on')){
+        vid.removeAttribute('data-on');
+        vid.innerHTML = '';
+        vid.style.display = 'none';
+        try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+      }
+    }
+  }
 
   // ---------- shared render ----------
   function renderDisplay(s){
@@ -302,6 +324,7 @@ function playYT(ev, btn){
     document.getElementById('count').textContent = (n+1)+' / '+TOTAL;
     document.getElementById('bar').style.width = (n/(TOTAL-1)*100)+'%';
     document.getElementById('blankov').style.display = s.blank ? 'block' : 'none';
+    showVideo(!!s.vid);
   }
 
   var lastIdx = -1;
@@ -318,7 +341,7 @@ function playYT(ev, btn){
   }
 
   function apply(s){
-    cur = { index: s.index|0, blank: !!s.blank, rev: s.rev||0 };
+    cur = { index: s.index|0, blank: !!s.blank, rev: s.rev||0, vid: !!s.vid };
     if(ROLE==='display') renderDisplay(cur); else renderRemote(cur);
   }
 
@@ -350,6 +373,9 @@ function playYT(ev, btn){
       blank: patch.toggleBlank ? !cur.blank
            : (typeof patch.blank==='boolean') ? patch.blank
            : cur.blank,
+      vid: (typeof patch.vid==='boolean') ? patch.vid
+         : (typeof patch.index==='number' || typeof patch.delta==='number') ? false
+         : cur.vid,
       rev: (cur.rev||0) + 1,
       ts: Date.now()
     };
@@ -358,6 +384,9 @@ function playYT(ev, btn){
     apply(next);
     if(ref){ ref.set(next).catch(function(){ setDot(false); }); }
   }
+  // phone or on-slide button -> drive the clip through shared state
+  window.playClip = function(){ write({vid:true}); };
+  window.stopClip = function(){ write({vid:false}); };
 
   // ---------- role setup ----------
   if(ROLE==='remote'){
@@ -366,6 +395,8 @@ function playYT(ev, btn){
     var list=document.getElementById('jumplist');
     list.innerHTML = TITLES.map(function(t,i){ return '<button class="jump" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+t+'</button>'; }).join('');
     [].slice.call(document.querySelectorAll('.jump')).forEach(function(b){ b.onclick=function(){ write({index:+b.dataset.i}); }; });
+    var vpl=document.getElementById('vplay'); if(vpl) vpl.onclick=function(){ write({vid:true}); };
+    var vst=document.getElementById('vstop'); if(vst) vst.onclick=function(){ write({vid:false}); };
     document.getElementById('prev').onclick=function(){ write({delta:-1}); };
     document.getElementById('next').onclick=function(){ write({delta:1}); };
     document.getElementById('blank').onclick=function(){ write({toggleBlank:true}); };
